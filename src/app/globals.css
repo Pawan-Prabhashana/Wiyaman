@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: linear-gradient(170deg, #fff6ec 0%, #fbe3cb 100%);
+  background-attachment: fixed;
+}
+
+/* Comfortable tap targets and readable Sinhala line height on small phones. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.leading-sinhala {
+  line-height: 1.7;
+}
