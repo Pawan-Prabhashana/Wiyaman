@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
+import { ensureSchema } from "@/lib/schema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export async function POST(req: Request) {
       });
     }
 
+    await ensureSchema(db);
     await db`
       insert into participants (code, business_name, category)
       values (${code}, ${businessName}, ${category})

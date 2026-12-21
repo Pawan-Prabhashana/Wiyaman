@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
+import { ensureSchema } from "@/lib/schema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export async function POST(req: Request) {
     const db = getSql();
     if (!db) return NextResponse.json({ ok: true, preview: true });
 
+    await ensureSchema(db);
     await db`insert into events (code, event, meta) values (${code}, ${event}, ${meta ? JSON.stringify(meta) : null})`;
 
     // Mark the matching generation as copied, for the dose-response analysis.

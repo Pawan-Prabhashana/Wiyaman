@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
+import { ensureSchema } from "@/lib/schema";
 import { generate } from "@/lib/llm";
 import type { GenerateInput } from "@/lib/types";
 
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ id: crypto.randomUUID(), ...out });
     }
 
+    await ensureSchema(db);
     const rows = await db`
       insert into generations (code, type, input, caption, description, tone, parent_id)
       values (${code}, ${input.type}, ${JSON.stringify(input)}, ${out.caption}, ${out.description},

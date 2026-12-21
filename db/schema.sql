@@ -12,7 +12,7 @@ create table if not exists participants (
 
 create table if not exists generations (
   id          uuid primary key default gen_random_uuid(),
-  code        text not null references participants(code),
+  code        text not null,
   type        text not null,                 -- post | fix
   input       jsonb not null,                -- the form fields the seller entered
   caption     text,
