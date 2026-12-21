@@ -21,13 +21,40 @@ function parseJson(text: string): GenerateOutput {
   return { caption: String(obj.caption ?? ""), description: String(obj.description ?? "") };
 }
 
+// Posts JSON and retries transient failures (503 overloaded, 429 rate limit, 500)
+// with exponential backoff. These are common on free tiers and must not surface
+// to the seller as a failure.
+async function postWithRetry(
+  url: string,
+  headers: Record<string, string>,
+  body: unknown,
+  retries = 3
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    let res: Response;
+    try {
+      res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
+    } catch (e) {
+      if (attempt === retries) throw e;
+      await sleep(500 * 2 ** attempt);
+      continue;
+    }
+    if (res.ok || ![429, 500, 503].includes(res.status) || attempt === retries) return res;
+    await sleep(500 * 2 ** attempt);
+  }
+}
+
+function sleep(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
 async function viaOpenAI(input: GenerateInput): Promise<GenerateOutput> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new Error("OPENAI_API_KEY is not set");
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
+  const res = await postWithRetry(
+    "https://api.openai.com/v1/chat/completions",
+    { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    {
       model: process.env.OPENAI_MODEL || "gpt-6.2-sol",
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
@@ -35,8 +62,8 @@ async function viaOpenAI(input: GenerateInput): Promise<GenerateOutput> {
       ],
       temperature: 0.8,
       response_format: { type: "json_object" },
-    }),
-  });
+    }
+  );
   if (!res.ok) throw new Error(`OpenAI error ${res.status}: ${await res.text()}`);
   const data = await res.json();
   return parseJson(data.choices?.[0]?.message?.content ?? "");
@@ -45,17 +72,14 @@ async function viaOpenAI(input: GenerateInput): Promise<GenerateOutput> {
 async function viaGemini(input: GenerateInput): Promise<GenerateOutput> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set");
-  const model = process.env.GEMINI_MODEL || "gemini-3.7-flash";
-  const res = await fetch(
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const res = await postWithRetry(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+    { "Content-Type": "application/json" },
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: buildUserPrompt(input) }] }],
-        generationConfig: { temperature: 0.8, responseMimeType: "application/json" },
-      }),
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: "user", parts: [{ text: buildUserPrompt(input) }] }],
+      generationConfig: { temperature: 0.8, responseMimeType: "application/json" },
     }
   );
   if (!res.ok) throw new Error(`Gemini error ${res.status}: ${await res.text()}`);
