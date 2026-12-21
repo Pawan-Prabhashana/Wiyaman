@@ -28,7 +28,7 @@ async function viaOpenAI(input: GenerateInput): Promise<GenerateOutput> {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || "gpt-4o",
+      model: process.env.OPENAI_MODEL || "gpt-6.2-sol",
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: buildUserPrompt(input) },
@@ -45,7 +45,7 @@ async function viaOpenAI(input: GenerateInput): Promise<GenerateOutput> {
 async function viaGemini(input: GenerateInput): Promise<GenerateOutput> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set");
-  const model = process.env.GEMINI_MODEL || "gemini-1.5-pro";
+  const model = process.env.GEMINI_MODEL || "gemini-3.7-flash";
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
     {
