@@ -24,9 +24,12 @@ export const SYSTEM_PROMPT = `ඔබ ශ්‍රී ලංකාවේ නි�
 - අදාළ නම්, ළඟ උත්සවයක් (අවුරුදු, නත්තල, රාමසාන්, වෙසක්) ගැන සඳහන් කරන්න.
 - Emoji කිහිපයක් දාන්න පුළුවන්, නමුත් අධික නොකරන්න.
 - Customer ට order කරන්න කියන call-to-action එකක් දාන්න.
+- සම්පූර්ණ පිළිතුරම සිංහල අකුරුවලින් පමණක් ලියන්න. English වචන (delivery, order, inbox වැනි) භාවිත කළ හැකියි, නමුත් වෙනත් කිසිම භාෂාවක අකුරු (උදා: දෙමළ, හින්දි, තායි) භාවිත නොකරන්න.
+
+"tagline" යනු poster එකට දාන්න කෙටි, වචන 6කට අඩු, ආකර්ෂණීය එක පේළියකි (සම්පූර්ණ විස්තරයක් නොවේ).
 
 පිළිතුර මෙම JSON ආකෘතියෙන් පමණක් දෙන්න, වෙන කිසිම text එකක් නැතුව:
-{"caption": "...", "description": "..."}`;
+{"caption": "...", "description": "...", "tagline": "..."}`;
 
 export function buildUserPrompt(input: GenerateInput): string {
   if (input.type === "fix") {

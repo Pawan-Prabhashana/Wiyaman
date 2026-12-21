@@ -18,7 +18,23 @@ function parseJson(text: string): GenerateOutput {
   const end = cleaned.lastIndexOf("}");
   const slice = start >= 0 && end >= 0 ? cleaned.slice(start, end + 1) : cleaned;
   const obj = JSON.parse(slice);
-  return { caption: String(obj.caption ?? ""), description: String(obj.description ?? "") };
+  return {
+    caption: sinhalaOnly(String(obj.caption ?? "")),
+    description: sinhalaOnly(String(obj.description ?? "")),
+    tagline: sinhalaOnly(String(obj.tagline ?? "")),
+  };
+}
+
+// Strips stray characters from other Indic / Southeast-Asian scripts that a model
+// can occasionally emit mid-sentence (a Khmer or Tamil token, say), while leaving
+// Sinhala, Latin, digits, punctuation and emoji untouched.
+function sinhalaOnly(s: string): string {
+  const wrongScript = /[\u0900-\u0D7F\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF]/g;
+  return s
+    .replace(wrongScript, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/ +([,.!?])/g, "$1")
+    .trim();
 }
 
 // Posts JSON and retries transient failures (503 overloaded, 429 rate limit, 500)
@@ -102,6 +118,7 @@ async function viaMock(input: GenerateInput): Promise<GenerateOutput> {
     return {
       caption: `අපේ ගෙදරම හදන ${name} 😍${occasion}\n\n${base.trim()}\n\n📩 Order කරන්න inbox එකට message කරන්න.`,
       description: `ගෙදරදීම ආදරෙන් හදන ${name}. නැවුම්, විශ්වාසවන්ත.`,
+      tagline: `නැවුම් ${name}`,
     };
   }
 
@@ -111,5 +128,6 @@ async function viaMock(input: GenerateInput): Promise<GenerateOutput> {
       `${price}${delivery}${extras}` +
       `\n\n📩 Order කරන්න inbox එකට message කරන්න. ❤️`,
     description: `ගෙදරදීම ආදරෙන් හදන ${name}.${input.price ? ` මිල ${input.price}.` : ""} නැවුම් අමුද්‍රව්‍යවලින් පමණයි.`,
+    tagline: `ගෙදර හදන ${name}`,
   };
 }

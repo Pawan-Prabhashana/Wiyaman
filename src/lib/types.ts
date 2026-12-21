@@ -17,4 +17,5 @@ export type GenerateInput = {
 export type GenerateOutput = {
   caption: string;
   description: string;
+  tagline: string;
 };

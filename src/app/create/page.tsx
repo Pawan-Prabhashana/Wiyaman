@@ -19,7 +19,7 @@ const DETAIL_CHIPS = ["ගෙදර හදන", "නැවුම්", "Preservat
 const OCCASIONS = ["", "අවුරුදු", "නත්තල", "රාමසාන්", "වෙසක්", "උපන්දිනය"];
 const LEAD = ["", "අදම ලැබේ", "දවසකට කලින් ඇණවුම් කරන්න", "දින 2කට කලින් ඇණවුම් කරන්න"];
 
-type Result = { id: string; caption: string; description: string };
+type Result = { id: string; caption: string; description: string; tagline: string };
 
 function Create() {
   const router = useRouter();
@@ -78,7 +78,7 @@ function Create() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "දෝෂයක් ඇති විය");
-      setResult({ id: data.id, caption: data.caption, description: data.description });
+      setResult({ id: data.id, caption: data.caption, description: data.description, tagline: data.tagline ?? "" });
     } catch (e) {
       setError(e instanceof Error ? e.message : "දෝෂයක් ඇති විය");
     } finally {
@@ -175,7 +175,7 @@ function Create() {
               <Poster
                 businessName={session.businessName}
                 product={product}
-                tagline={posterTagline}
+                tagline={result.tagline || posterTagline}
                 price={price || undefined}
                 deliveryArea={deliveryArea || undefined}
                 leadTime={leadTime || undefined}
